@@ -4,6 +4,33 @@ from rdflib.plugins.parsers.nquads import NQuadsParser
 from rdflib.plugins.parsers.ntriples import r_literal, unquote, uriquote
 
 
+def is_container(value) -> bool:
+    """Check whether a value is a dict or list."""
+    return isinstance(value, (dict, list))
+
+
+def has_cycles(document) -> bool:
+    """Detect a container that contains itself, visiting each container once."""
+    if not is_container(document):
+        return False
+    path, checked = set(), set()
+    stack = [(document, False)]
+    while stack:
+        value, is_left = stack.pop()
+        identity = id(value)
+        if is_left:
+            path.remove(identity)
+            checked.add(identity)
+        elif identity in path:
+            return True
+        elif identity not in checked:
+            path.add(identity)
+            stack.append((value, True))
+            children = value.values() if isinstance(value, dict) else value
+            stack.extend((child, False) for child in children if is_container(child))
+    return False
+
+
 # Helpers for converting between rdflib.Dataset and legacy dict structure used in pyld
 def to_legacy_dataset(dataset: Dataset) -> dict:
     """
