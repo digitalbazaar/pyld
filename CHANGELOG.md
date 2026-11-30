@@ -41,6 +41,7 @@
 - `@base` in a context loaded by URL is now ignored, as JSON-LD 1.1 requires, so a relative `@id` resolves against the `base` option instead of the remote context's `@base`. `jsonld.compact()` with such a context no longer makes IRIs relative to its `@base`, and an invalid `@base` in it no longer raises `invalid base IRI`. Fixes [issue #390](https://github.com/digitalbazaar/pyld/issues/390).
 
 ### Changed
+- **BREAKING**: Require Python 3.11 or later.
 - **BREAKING**: Developer install, command execution, documentation, and release artifact
   workflows now use `uv`.
 - **BREAKING**: Migrated `jsonld.to_rdf()`, `jsonld.from_rdf()`, and N-Quads parsing/serialization to use `rdflib.Dataset` and RDFLib terms directly.
