@@ -41,7 +41,7 @@ memory footprint in order to operate.
 
 ## Requirements
 
-* Python (3.10 or later)
+* Python (3.11 or later)
 * rdflib (7.3 or later)
 * [Requests](http://docs.python-requests.org/) (optional)
 * [aiohttp](https://aiohttp.readthedocs.io/) (optional)
