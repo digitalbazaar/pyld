@@ -20,7 +20,6 @@ import copy
 import json
 import math
 import re
-import sys
 import uuid
 import warnings
 from collections.abc import Callable
@@ -3445,13 +3444,9 @@ class JsonLdProcessor:
                     ctx = import_ctx
                     ctx['_uuid'] = str(uuid.uuid1())
 
-                    # cache processed result (only Python >= 3.6)
-                    # Note: this could potenially conflict if the import
-                    # were used in the same active context as a referenced
-                    # context and an import. In this case, we
-                    # could override the cached result, but seems unlikely.
-                    if sys.version_info[0] > 3 or sys.version_info[1] >= 6:
-                        resolved_import.set_processed(active_ctx, freeze(ctx))
+                    # Referencing and importing the same context from one active
+                    # context can overwrite the cached result.
+                    resolved_import.set_processed(active_ctx, freeze(ctx))
 
                 defined['@import'] = True
 
@@ -3635,11 +3630,8 @@ class JsonLdProcessor:
             # cache and process scoped contexts against the complete context.
             rval['_uuid'] = str(uuid.uuid1())
 
-            # cache processed result (only Python >= 3.6)
-            # and give the context a unique identifier
             rval = freeze(rval)
-            if sys.version_info[0] > 3 or sys.version_info[1] >= 6:
-                resolved_context.set_processed(active_ctx, rval)
+            resolved_context.set_processed(active_ctx, rval)
 
         return rval
 
@@ -5787,14 +5779,12 @@ class JsonLdProcessor:
 
                 # if term has the form of an IRI it must map the same
                 if re.match(r'.*((:[^:])|/)', term):
-                    updated_defined = defined.copy()
-                    updated_defined.update({term: True})
                     term_iri = self._expand_iri(
                         active_ctx,
                         term,
                         vocab=True,
                         local_ctx=local_ctx,
-                        defined=updated_defined,
+                        defined=defined | {term: True},
                     )
                     if term_iri != id_:
                         raise JsonLdError(
@@ -6676,7 +6666,7 @@ try:
 except ImportError:
     try:
         _default_document_loader = aiohttp_document_loader()
-    except (ImportError, SyntaxError):
+    except ImportError:
         _default_document_loader = dummy_document_loader()
 
 

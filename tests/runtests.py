@@ -113,17 +113,13 @@ class TestRunner(unittest.TextTestRunner):
     """
 
     def __init__(self, stream=sys.stderr, descriptions=True, verbosity=1):
-        unittest.TextTestRunner.__init__(self, stream, descriptions, verbosity)
+        super().__init__(stream, descriptions, verbosity, resultclass=EarlTestResult)
 
         # The runner uses an ArgumentParser to accept a list of manifests or
         # test directories and several runner-specific flags (e.g. which
         # document loader to use or whether to bail on failure).
         self.options = {}
         self.parser = ArgumentParser()
-
-    @override
-    def _makeResult(self):
-        return EarlTestResult(self.stream, self.descriptions, self.verbosity)
 
     def main(self):
         print('PyLD Tests')
@@ -715,12 +711,9 @@ def create_test_options(opts=None):
     def create(test):
         http_options = ['contentType', 'httpLink', 'httpStatus', 'redirectTo']
         test_options = test.data.get('option', {})
-        options = {}
-        options.update(opts or {})
+        options = dict(opts or {})
         # Non-http options from manifest get priority over configured options
-        for k, v in test_options.items():
-            if k not in http_options:
-                options[k] = v
+        options.update({k: v for k, v in test_options.items() if k not in http_options})
         options['documentLoader'] = TestDocumentLoader(test, jsonld.get_document_loader())
         options['hashAlgorithm'] = test.data.get('hashAlgorithm')
         if 'expandContext' in options:
@@ -889,7 +882,7 @@ class EarlReport:
         ) as fp:
             exec(fp.read(), about)
         # Timestamp used for test results
-        self.now = datetime.datetime.utcnow().replace(microsecond=0)
+        self.now = datetime.datetime.now(datetime.UTC).replace(microsecond=0)
         # Build the base EARL report structure. The report is a JSON-LD
         # document describing the project and the assertions made about
         # test outcomes.
@@ -949,7 +942,7 @@ class EarlReport:
                 'earl:test': test.data.get('id', test.data.get('@id')),
                 'earl:result': {
                     '@type': 'earl:TestResult',
-                    'dc:date': self.now.isoformat() + 'Z',
+                    'dc:date': self.now.strftime('%Y-%m-%dT%H:%M:%SZ'),
                     'earl:outcome': 'earl:passed' if success else 'earl:failed',
                 },
             }
