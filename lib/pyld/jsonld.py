@@ -5677,10 +5677,6 @@ class JsonLdProcessor:
                     code='invalid term definition',
                 )
 
-        # always compute whether term has a colon as an optimization for _compact_iri
-        colon = term.find(':')
-        mapping['_term_has_colon'] = colon > 0
-
         if '@reverse' in value:
             if '@id' in value:
                 raise JsonLdError(
@@ -5808,7 +5804,8 @@ class JsonLdProcessor:
                 )
         if '@id' not in mapping:
             # see if the term has a prefix
-            if mapping['_term_has_colon']:
+            colon = term.find(':')
+            if colon > 0:
                 prefix = term[0:colon]
                 if prefix in local_ctx:
                     # define parent prefix
