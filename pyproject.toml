@@ -62,7 +62,7 @@ docs = [
     "mike>=2.1",
     "mkdocs-awesome-pages-plugin==2.10.1",
     "mkdocs-macros-plugin==1.5.0",
-    "mkdocs-material==9.7.7",
+    "mkdocs-material==9.8.2",
     "mkdocs-typer2[mkdocs,termynal]==0.4.1",
     "mkdocstrings[python]>=0.30",
     "requests",
