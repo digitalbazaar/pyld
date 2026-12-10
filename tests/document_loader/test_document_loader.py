@@ -8,6 +8,9 @@ Tests for document loaders: Accept header content negotiation and Link rel=alter
   JSON-LD context via Link: </docs/jsonldcontext.jsonld>; rel="alternate"; type="application/ld+json"
 """
 
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
 import pytest
 
 from pyld import (
@@ -16,6 +19,7 @@ from pyld import (
     RequestsDocumentLoader,
     jsonld,
 )
+from pyld.documentloader.base import MAX_ALTERNATE_LINKS
 
 
 @pytest.mark.network
@@ -139,3 +143,83 @@ def test_remote_context_via_link_alternate(document_loader):
     """
     result = _expand_with_loader(document_loader)
     _assert_expanded_link_alternate_result(result)
+
+
+class _AlternateHandler(BaseHTTPRequestHandler):
+    request_count = 0
+
+    def do_GET(self):
+        type(self).request_count += 1
+        if self.path == '/redirect':
+            self.send_response(302)
+            self.send_header('Location', '/dir/page.html')
+            self.end_headers()
+        elif self.path.endswith('.jsonld'):
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/ld+json')
+            self.end_headers()
+            self.wfile.write(b'{"path": "%s"}' % self.path.encode())
+        else:
+            # HTML pages: /dir/page.html links to the JSON-LD document,
+            # /chain.html to /dir/page.html, and any other page to itself
+            targets = {'/dir/page.html': 'doc.jsonld', '/chain.html': 'dir/page.html'}
+            target = targets.get(self.path, 'loop')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html')
+            self.send_header(
+                'Link', f'<{target}>; rel="alternate"; type="application/ld+json"'
+            )
+            self.end_headers()
+            self.wfile.write(b'<html></html>')
+
+    def log_message(self, format, *args):
+        pass
+
+
+@pytest.fixture
+def alternate_server_url():
+    """Local HTTP server serving HTML pages with Link rel=alternate."""
+    _AlternateHandler.request_count = 0
+    server = HTTPServer(('127.0.0.1', 0), _AlternateHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f'http://127.0.0.1:{server.server_address[1]}'
+    server.shutdown()
+
+
+@pytest.mark.parametrize('loader_class', [RequestsDocumentLoader, AioHttpDocumentLoader])
+def test_link_alternate_resolves_against_redirected_url(
+    loader_class, alternate_server_url
+):
+    """
+    A relative alternate link resolves against the URL after redirects, the
+    URL of the response that carries the link.
+    """
+    remote_doc = loader_class()(f'{alternate_server_url}/redirect')
+
+    assert remote_doc['document'] == {'path': '/dir/doc.jsonld'}
+    assert remote_doc['documentUrl'] == f'{alternate_server_url}/dir/doc.jsonld'
+
+
+@pytest.mark.parametrize('loader_class', [RequestsDocumentLoader, AioHttpDocumentLoader])
+def test_link_alternate_chain_is_followed(loader_class, alternate_server_url):
+    """
+    An alternate link of a document that was itself loaded through an
+    alternate link is followed as well.
+    """
+    remote_doc = loader_class()(f'{alternate_server_url}/chain.html')
+
+    assert remote_doc['document'] == {'path': '/dir/doc.jsonld'}
+    assert _AlternateHandler.request_count == 3
+
+
+@pytest.mark.parametrize('loader_class', [RequestsDocumentLoader, AioHttpDocumentLoader])
+def test_link_alternate_loop_is_cut_off(loader_class, alternate_server_url):
+    """
+    A page whose alternate link points to itself does not make the loader
+    request it until the recursion limit is reached.
+    """
+    with pytest.raises(jsonld.JsonLdError, match='too many alternate links'):
+        loader_class()(f'{alternate_server_url}/loop')
+
+    assert _AlternateHandler.request_count == MAX_ALTERNATE_LINKS + 1

@@ -26,6 +26,7 @@
 - Fixed the active context clone dropping the default base direction: `@direction` now survives context layers like `@language`. Fixes [issue #337](https://github.com/digitalbazaar/pyld/issues/337).
 - Fixed `@embed: @never` being ignored for reverse-framed properties because of a misspelled `embedded` framing state key. Fixes [issue #378](https://github.com/digitalbazaar/pyld/issues/378).
 - Fixed `KeyError` when a context sets `@direction: null` and no default base direction is in effect.
+- `RequestsDocumentLoader` and `AioHttpDocumentLoader` resolve a relative `Link` `rel="alternate"` target against the URL after redirects instead of the requested URL, and follow at most 10 such links for one URL (`MAX_ALTERNATE_LINKS`), so a page whose alternate link points to itself no longer makes them request it until Python's recursion limit is reached (about 1,000 requests).
 - Fixed `iri_resolver.unresolve()` query/fragment reconstruction while cleaning up the resolver docstring.
 - Invalid IRI base values within lists are now skipped when serializing to RDF. Fixes [toRdf#tli12](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli12) and [toRdf#tli14](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli14).
 - Literals with invalid `@language` no longer output triples. Fixes [toRdf#twf05](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#twf05).
