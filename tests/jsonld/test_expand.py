@@ -887,3 +887,53 @@ def test_remote_context_is_shared_between_operations():
 
     assert first[0].remote
     assert second[0] is first[0]
+
+
+@pytest.mark.parametrize("direction", [0, False, "", []])
+def test_term_definition_with_falsy_invalid_direction_is_rejected(direction):
+    """
+    A term definition @direction other than null, "ltr" or "rtl" should be
+    rejected with an invalid base direction error, also when it is falsy.
+    """
+    input = {
+        "@context": {"term": {"@id": "http://example.com/term", "@direction": direction}},
+        "term": "v",
+    }
+
+    with pytest.raises(jsonld.JsonLdError) as excinfo:
+        jsonld.expand(input)
+
+    assert excinfo.value.code == "invalid base direction"
+
+
+@pytest.mark.parametrize("protected", ["true", 1, None])
+def test_term_definition_with_non_boolean_protected_is_rejected(protected):
+    """
+    A term definition @protected that is not a boolean should be rejected with
+    an invalid @protected value error.
+    """
+    input = {
+        "@context": {"term": {"@id": "http://example.com/term", "@protected": protected}},
+        "term": "v",
+    }
+
+    with pytest.raises(jsonld.JsonLdError) as excinfo:
+        jsonld.expand(input)
+
+    assert excinfo.value.code == "invalid @protected value"
+
+
+def test_ignored_term_definition_with_non_boolean_protected_is_rejected():
+    """
+    The @protected value is checked before a term definition whose @id has the
+    form of a keyword is ignored.
+    """
+    input = {
+        "@context": {"term": {"@id": "@ignoreMe", "@protected": "true"}},
+        "term": "v",
+    }
+
+    with pytest.raises(jsonld.JsonLdError) as excinfo:
+        jsonld.expand(input)
+
+    assert excinfo.value.code == "invalid @protected value"
