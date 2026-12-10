@@ -740,6 +740,46 @@ def test_default_direction_null_reset_is_noop_when_unset():
     assert jsonld.expand(input) == expected
 
 
+def test_vocab_null_reset_is_noop_when_unset():
+    """
+    A @vocab null reset should not fail when no vocabulary mapping is set.
+    """
+    input = {
+        "@context": {"@vocab": None},
+        "http://example.com/p": "v",
+    }
+
+    expected = [
+        {
+            "http://example.com/p": [
+                {"@value": "v"},
+            ],
+        },
+    ]
+
+    assert jsonld.expand(input) == expected
+
+
+def test_language_null_reset_is_noop_when_unset():
+    """
+    A @language null reset should not fail when no default language is set.
+    """
+    input = {
+        "@context": {"@language": None},
+        "http://example.com/p": "v",
+    }
+
+    expected = [
+        {
+            "http://example.com/p": [
+                {"@value": "v"},
+            ],
+        },
+    ]
+
+    assert jsonld.expand(input) == expected
+
+
 def test_integer_beyond_double_range_is_kept():
     """
     Integers too large for a double should be kept as numbers during expansion
