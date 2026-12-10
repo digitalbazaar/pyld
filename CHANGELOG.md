@@ -26,6 +26,7 @@
 - Fixed the active context clone dropping the default base direction: `@direction` now survives context layers like `@language`. Fixes [issue #337](https://github.com/digitalbazaar/pyld/issues/337).
 - Fixed `@embed: @never` being ignored for reverse-framed properties because of a misspelled `embedded` framing state key. Fixes [issue #378](https://github.com/digitalbazaar/pyld/issues/378).
 - Fixed `KeyError` when a context sets `@direction: null` and no default base direction is in effect.
+- A `@vocab` value that expands to `null` or to a keyword, such as `@ignoreMe`, `@type` or a term mapped to `null`, is now rejected with an `invalid vocab mapping` error, since the result is neither an IRI nor a blank node identifier. It was stored as the vocabulary mapping, so expanding or compacting a property or type failed with a `TypeError`, or, for a keyword, terms were silently dropped.
 - Fixed `iri_resolver.unresolve()` query/fragment reconstruction while cleaning up the resolver docstring.
 - Invalid IRI base values within lists are now skipped when serializing to RDF. Fixes [toRdf#tli12](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli12) and [toRdf#tli14](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli14).
 - Literals with invalid `@language` no longer output triples. Fixes [toRdf#twf05](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#twf05).
