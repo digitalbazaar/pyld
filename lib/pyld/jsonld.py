@@ -5734,7 +5734,7 @@ class JsonLdProcessor:
             mapping['reverse'] = True
         elif '@id' in value:
             id_ = value['@id']
-            if id_ and not _is_string(id_):
+            if id_ is not None and not _is_string(id_):
                 raise JsonLdError(
                     'Invalid JSON-LD syntax; @context @id value must be a string.',
                     'jsonld.SyntaxError',
@@ -6046,7 +6046,7 @@ class JsonLdProcessor:
         # nesting
         if '@nest' in value:
             nest = value['@nest']
-            if not _is_string(nest) or (nest != '@nest' and nest[0] == '@'):
+            if not _is_string(nest) or (nest != '@nest' and nest.startswith('@')):
                 raise JsonLdError(
                     'Invalid JSON-LD syntax; @context @nest value must be '
                     + 'a string which is not a keyword other than @nest.',
