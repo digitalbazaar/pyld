@@ -5677,6 +5677,15 @@ class JsonLdProcessor:
                     code='invalid term definition',
                 )
 
+        if '@protected' in value and not _is_bool(value['@protected']):
+            raise JsonLdError(
+                'Invalid JSON-LD syntax; @context value for @protected must be '
+                'boolean.',
+                'jsonld.SyntaxError',
+                {'context': local_ctx},
+                code='invalid @protected value',
+            )
+
         if '@reverse' in value:
             if '@id' in value:
                 raise JsonLdError(
@@ -6034,7 +6043,7 @@ class JsonLdProcessor:
         # direction
         if '@direction' in value:
             direction = value['@direction']
-            if direction and direction != 'ltr' and direction != 'rtl':
+            if direction is not None and direction != 'ltr' and direction != 'rtl':
                 raise JsonLdError(
                     'Invalid JSON-LD syntax; @direction value must be null, "ltr", or "rtl".',
                     'jsonld.SyntaxError',
