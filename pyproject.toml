@@ -63,7 +63,7 @@ docs = [
     "mkdocs-awesome-pages-plugin==2.10.1",
     "mkdocs-macros-plugin==1.5.0",
     "mkdocs-material==9.8.2",
-    "mkdocs-typer2[mkdocs,termynal]==0.4.1",
+    "mkdocs-typer2[mkdocs,termynal]==0.4.2",
     "mkdocstrings[python]>=0.30",
     "requests",
     "requests-cache>=1.3",
