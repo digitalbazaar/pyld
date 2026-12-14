@@ -1122,16 +1122,16 @@ wheels = [
 
 [[package]]
 name = "mkdocs-typer2"
-version = "0.4.1"
+version = "0.4.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "markdown" },
     { name = "pydantic" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/53/09beebd17749d6fa27b7ff380e8007fd1f7afcde70ac9743146ffcccb045/mkdocs_typer2-0.4.1.tar.gz", hash = "sha256:b00a68d71c8b6f9efc75005619fe1da2036ea3c24b67b9978086d69389247ada", size = 45549, upload-time = "2026-06-17T12:51:02.54Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f0/18/cc3a2496316095b5ce031ce87c70b5d8a3695b603d4effec12a701493179/mkdocs_typer2-0.4.2.tar.gz", hash = "sha256:e14683769c25f62131db217d9bfaf45d91bcc40951b3d455b0f33449047fe33e", size = 45970, upload-time = "2026-11-30T20:40:23.328Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/47/09/2633221fcd537b55c425950c8af23cb38d5760dc0a8b8f1bd53d38f7b5e6/mkdocs_typer2-0.4.1-py3-none-any.whl", hash = "sha256:9ecde0c020ffdf5cffd7cef3cc65906b38caaa3887c0f3b5ffbeb73b7887b34c", size = 24587, upload-time = "2026-06-17T12:51:01.557Z" },
+    { url = "https://files.pythonhosted.org/packages/34/57/3407853cd4e240c19ec311d13733636d909cddf08d4afc9887acde8bd85f/mkdocs_typer2-0.4.2-py3-none-any.whl", hash = "sha256:505981f32d0aca740daa882da862c635a17fce9160a11a41a5906a190d6157f7", size = 24732, upload-time = "2026-11-30T20:40:22.176Z" },
 ]
 
 [package.optional-dependencies]
@@ -1745,7 +1745,7 @@ docs = [
     { name = "mkdocs-awesome-pages-plugin", specifier = "==2.10.1" },
     { name = "mkdocs-macros-plugin", specifier = "==1.5.0" },
     { name = "mkdocs-material", specifier = "==9.8.2" },
-    { name = "mkdocs-typer2", extras = ["mkdocs", "termynal"], specifier = "==0.4.1" },
+    { name = "mkdocs-typer2", extras = ["mkdocs", "termynal"], specifier = "==0.4.2" },
     { name = "mkdocstrings", extras = ["python"], specifier = ">=0.30" },
     { name = "requests" },
     { name = "requests-cache", specifier = ">=1.3" },
