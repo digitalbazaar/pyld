@@ -3480,7 +3480,7 @@ class JsonLdProcessor:
             if '@vocab' in ctx:
                 value = ctx['@vocab']
                 if value is None:
-                    del rval['@vocab']
+                    rval.pop('@vocab', None)
                 elif not _is_string(value):
                     raise JsonLdError(
                         'Invalid JSON-LD syntax; the value of "@vocab" in a '
@@ -3510,7 +3510,7 @@ class JsonLdProcessor:
             if '@language' in ctx:
                 value = ctx['@language']
                 if value is None:
-                    del rval['@language']
+                    rval.pop('@language', None)
                 elif not _is_string(value):
                     raise JsonLdError(
                         'Invalid JSON-LD syntax; the value of "@language" in '
