@@ -812,3 +812,21 @@ def test_local_input_creates_no_cache_directory(tmp_path: Path, monkeypatch):
     result = runner.invoke(cli.pyld, ['expand', '-'], input=json.dumps(PERSON))
     assert result.exit_code == 0, result.output
     assert not cache_dir.exists()
+
+
+def test_get_local_file_with_utf8_bom(tmp_path: Path):
+    """`pyld get` reads a local JSON file that starts with a UTF-8 BOM."""
+    path = tmp_path / 'bom.json'
+    path.write_text(json.dumps(PERSON), encoding='utf-8-sig')
+    result = runner.invoke(cli.pyld, ['get', str(path)])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout) == PERSON
+
+
+def test_get_from_stdin_with_utf8_bom():
+    """`pyld get -` reads JSON from standard input that starts with a BOM."""
+    result = runner.invoke(
+        cli.pyld, ['get', '-'], input=b'\xef\xbb\xbf' + json.dumps(PERSON).encode()
+    )
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout) == PERSON

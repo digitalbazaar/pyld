@@ -221,3 +221,15 @@ def test_root_rejects_symlink_escape(tmp_path):
     with pytest.raises(JsonLdError) as exc:
         FileDocumentLoader(root=root)(_file_url(link), {})
     assert exc.value.code == 'loading document failed'
+
+
+def test_load_document_accepts_utf8_bom(tmp_path):
+    """A JSON file starting with a UTF-8 BOM is parsed by load_document."""
+    path = tmp_path / 'person.json'
+    path.write_text(json.dumps(_PERSON), encoding='utf-8-sig')
+
+    result = jsonld.load_document(
+        _file_url(path), {'documentLoader': FileDocumentLoader()}
+    )
+
+    assert result['document'] == _PERSON
