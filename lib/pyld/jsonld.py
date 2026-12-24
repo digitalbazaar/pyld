@@ -6733,7 +6733,9 @@ def load_document(url, options, base=None, profile=None, request_profile=None):
                     options['base'] = html_options['base']
             else:
                 # parse JSON
-                remote_doc['document'] = json.loads(remote_doc['document'])
+                remote_doc['document'] = json.loads(
+                    remote_doc['document'].removeprefix('\ufeff')
+                )
         except JsonLdError as cause:
             raise cause
         except Exception as cause:
