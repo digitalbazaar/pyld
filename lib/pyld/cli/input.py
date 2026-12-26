@@ -106,7 +106,7 @@ def is_stdin(value: str) -> bool:
 def document_value(value: str) -> Any:
     """Return JSON from stdin, or a URL for a document operand."""
     if is_stdin(value):
-        return json.loads(sys.stdin.read().removeprefix('\ufeff'))
+        return json.load(sys.stdin.buffer)
     return document_url(value)
 
 

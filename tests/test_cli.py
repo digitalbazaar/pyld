@@ -101,9 +101,7 @@ def test_traceback_hint_repeats_the_failed_invocation(tmp_path: Path, capsys):
     with pytest.raises(SystemExit):
         cli.main(['expand', str(missing), '--context', str(context_path)])
     err = capsys.readouterr().err
-    assert (
-        f"pyld --traceback expand {missing} --context '{context_path}'"
-    ) in err
+    assert (f"pyld --traceback expand {missing} --context '{context_path}'") in err
 
 
 def test_expand_local_file(person_file: Path):
@@ -182,7 +180,9 @@ def test_expand_with_context_file(tmp_path: Path):
 
 def test_invalid_json_on_stdin_exits_without_traceback(monkeypatch, capsys):
     """Invalid JSON on stdin exits with a traceback hint and no stack trace."""
-    monkeypatch.setattr(sys, 'stdin', io.StringIO('{not-json'))
+    monkeypatch.setattr(
+        sys, 'stdin', io.TextIOWrapper(io.BytesIO(b'{not-json'), encoding='utf-8')
+    )
     with pytest.raises(SystemExit) as exited:
         cli.main(['expand', '-'])
     assert exited.value.code == 1
@@ -830,3 +830,12 @@ def test_get_from_stdin_with_utf8_bom():
     )
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout) == PERSON
+
+
+def test_stdin_json_with_bom_when_text_layer_is_not_utf8(monkeypatch):
+    """A UTF-8 BOM on stdin is handled even if sys.stdin decodes as cp1252."""
+    raw = b'\xef\xbb\xbf' + json.dumps(PERSON).encode()
+    monkeypatch.setattr(
+        sys, 'stdin', io.TextIOWrapper(io.BytesIO(raw), encoding='cp1252')
+    )
+    assert cli_input.document_value('-') == PERSON
