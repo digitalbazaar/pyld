@@ -1960,7 +1960,13 @@ class JsonLdProcessor:
                             id_key = self._compact_iri(
                                 active_ctx, '@id', base=options.get('base', '')
                             )
-                            key = compacted_item.pop(id_key, None)
+                            # A node reference coerced to @id or @vocab
+                            # compacts to a string with no @id to use as key.
+                            key = (
+                                compacted_item.pop(id_key, None)
+                                if _is_object(compacted_item)
+                                else None
+                            )
                         elif '@type' in container:
                             # Compact a type-map item an object or scalar (for
                             # example when a node reference is coerced to @id.
