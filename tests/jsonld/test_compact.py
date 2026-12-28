@@ -201,6 +201,105 @@ def test_node_reference_compacts_to_string_value_of_type_map():
         "location": {"@none": "http://kg.artsdata.ca/resource/K11-200"},
     }
 
+@pytest.mark.parametrize("coercion", ["@id", "@vocab"])
+def test_node_reference_compacts_to_string_value_of_id_map(coercion):
+    """
+    A node reference in an id map compacts to a string when the term is
+    type-coerced to @id or @vocab. It has no @id entry left to use as the
+    map key, so the id map uses @none, and the result expands back.
+
+    See: https://www.w3.org/TR/json-ld11-api/#compaction-algorithm
+    """
+    context = {
+        "@context": {
+            "p": {
+                "@id": "http://e.org/p",
+                "@type": coercion,
+                "@container": "@id",
+            }
+        }
+    }
+    input = {**context, "p": {"http://e.org/x": {}}}
+
+    compacted = jsonld.compact(input, context)
+
+    assert compacted == {
+        "@context": context["@context"],
+        "p": {"@none": "http://e.org/x"},
+    }
+    assert jsonld.expand(compacted) == jsonld.expand(input)
+
+def test_node_reference_in_id_set_map_compacts_to_array_under_none():
+    """
+    With an @id and @set container, the node reference under @none is an
+    array.
+    """
+    context = {
+        "@context": {
+            "p": {
+                "@id": "http://e.org/p",
+                "@type": "@id",
+                "@container": ["@id", "@set"],
+            }
+        }
+    }
+    input = {"http://e.org/p": {"@id": "http://e.org/x"}}
+
+    compacted = jsonld.compact(input, context)
+
+    assert compacted == {
+        "@context": context["@context"],
+        "p": {"@none": ["http://e.org/x"]},
+    }
+
+def test_id_map_keeps_nodes_with_properties_under_their_id():
+    """
+    In an id map with an @id coerced term, node references go under @none
+    (here aliased) and nodes with properties stay under their own @id.
+    """
+    context = {
+        "@context": {
+            "none": "@none",
+            "p": {
+                "@id": "http://e.org/p",
+                "@type": "@id",
+                "@container": "@id",
+            },
+        }
+    }
+    input = {
+        "http://e.org/p": [
+            {"@id": "http://e.org/y", "http://e.org/q": "v"},
+            {"@id": "http://e.org/x"},
+        ]
+    }
+
+    compacted = jsonld.compact(input, context)
+
+    assert compacted == {
+        "@context": context["@context"],
+        "p": {
+            "none": "http://e.org/x",
+            "http://e.org/y": {"http://e.org/q": "v"},
+        },
+    }
+    assert jsonld.expand(compacted) == jsonld.expand(input)
+
+def test_node_reference_in_id_map_without_type_uses_its_id():
+    """
+    Without type coercion a node reference stays an object, so the id map
+    uses its @id as the key.
+    """
+    context = {"@context": {"p": {"@id": "http://e.org/p", "@container": "@id"}}}
+    input = {"http://e.org/p": {"@id": "http://e.org/x"}}
+
+    compacted = jsonld.compact(input, context)
+
+    assert compacted == {
+        "@context": context["@context"],
+        "p": {"http://e.org/x": {}},
+    }
+
 def test_empty_property_scoped_context_preserves_outer_terms():
     """
     An empty property-scoped context should not reset the active context
