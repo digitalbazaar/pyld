@@ -887,3 +887,29 @@ def test_remote_context_is_shared_between_operations():
 
     assert first[0].remote
     assert second[0] is first[0]
+
+
+@pytest.mark.parametrize(
+    "context",
+    [
+        {"@vocab": "@ignoreMe"},
+        [{"null": None}, {"@vocab": "null"}],
+        {"@vocab": "@type"},
+    ],
+    ids=["keyword-like", "null-term", "keyword"],
+)
+def test_vocab_that_expands_to_no_iri_is_rejected(context):
+    """
+    A @vocab value that IRI-expands to null or to a keyword, such as a value
+    with the form of a keyword, is neither an IRI nor a blank node identifier
+    and should be rejected with an invalid vocab mapping error.
+    """
+    input = {
+        "@context": context,
+        "term": "v",
+    }
+
+    with pytest.raises(jsonld.JsonLdError) as excinfo:
+        jsonld.expand(input)
+
+    assert excinfo.value.code == "invalid vocab mapping"

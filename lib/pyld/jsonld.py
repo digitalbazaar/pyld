@@ -3501,9 +3501,19 @@ class JsonLdProcessor:
                         code='invalid vocab mapping',
                     )
                 else:
-                    rval['@vocab'] = self._expand_iri(
+                    vocab = self._expand_iri(
                         rval, value, vocab=True, base=options.get('base', '')
                     )
+                    if vocab is None or _is_keyword(vocab):
+                        raise JsonLdError(
+                            'Invalid JSON-LD syntax; the value of "@vocab" in a '
+                            '@context must expand to an IRI or a blank node '
+                            'identifier.',
+                            'jsonld.SyntaxError',
+                            {'context': ctx},
+                            code='invalid vocab mapping',
+                        )
+                    rval['@vocab'] = vocab
                 defined['@vocab'] = True
 
             # handle @language
