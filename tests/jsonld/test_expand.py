@@ -887,3 +887,44 @@ def test_remote_context_is_shared_between_operations():
 
     assert first[0].remote
     assert second[0] is first[0]
+
+
+@pytest.mark.parametrize("id_", [[], {}, 0, False])
+def test_term_definition_with_falsy_non_string_id_is_rejected(id_):
+    """
+    A term definition @id that is not a string should be rejected with an
+    invalid IRI mapping error, also when it is falsy.
+    """
+    input = {
+        "@context": {"term": {"@id": id_}},
+        "term": "v",
+    }
+
+    with pytest.raises(jsonld.JsonLdError) as excinfo:
+        jsonld.expand(input)
+
+    assert excinfo.value.code == "invalid IRI mapping"
+
+
+def test_term_definition_with_empty_nest_value_expands():
+    """
+    An empty string is a valid @nest value, as it is a string which is not a
+    keyword.
+    """
+    input = {
+        "@context": {
+            "@version": 1.1,
+            "term": {"@id": "http://example.com/term", "@nest": ""},
+        },
+        "@id": "http://example.com/s",
+        "term": "v",
+    }
+
+    expected = [
+        {
+            "@id": "http://example.com/s",
+            "http://example.com/term": [{"@value": "v"}],
+        }
+    ]
+
+    assert jsonld.expand(input) == expected
