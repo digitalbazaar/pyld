@@ -252,6 +252,30 @@ def test_node_reference_in_id_set_map_compacts_to_array_under_none():
         "p": {"@none": ["http://e.org/x"]},
     }
 
+def test_node_references_share_none_in_id_map():
+    """
+    Two node references in the same id map both compact to strings with no
+    @id to use as the map key, so they are listed together under @none.
+    """
+    context = {
+        "@context": {
+            "p": {
+                "@id": "http://e.org/p",
+                "@type": "@id",
+                "@container": "@id",
+            }
+        }
+    }
+    input = {**context, "p": {"http://e.org/x": {}, "http://e.org/y": {}}}
+
+    compacted = jsonld.compact(input, context)
+
+    assert compacted == {
+        **context,
+        "p": {"@none": ["http://e.org/x", "http://e.org/y"]},
+    }
+    assert jsonld.expand(compacted) == jsonld.expand(input)
+
 def test_id_map_keeps_nodes_with_properties_under_their_id():
     """
     In an id map with an @id coerced term, node references go under @none
