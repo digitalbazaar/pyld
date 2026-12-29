@@ -8,6 +8,9 @@ Abstract base class for class-based JSON-LD document loaders.
 from abc import ABC, abstractmethod
 from typing import Any, TypedDict
 
+# The maximum number of HTTP Link rel="alternate" links followed for one URL.
+MAX_ALTERNATE_LINKS = 10
+
 
 class RemoteDocument(TypedDict):
     """Shape returned by a JSON-LD document loader.
