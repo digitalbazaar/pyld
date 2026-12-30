@@ -26,6 +26,7 @@
 - Preserved RDF literal lexical forms when converting through RDFLib, including canonical double output, large numeric values, and compound literal handling.
 - Fixed the active context clone dropping the default base direction: `@direction` now survives context layers like `@language`. Fixes [issue #337](https://github.com/digitalbazaar/pyld/issues/337).
 - Fixed `@embed: @never` being ignored for reverse-framed properties because of a misspelled `embedded` framing state key. Fixes [issue #378](https://github.com/digitalbazaar/pyld/issues/378).
+- Fixed `jsonld.frame()` raising `KeyError` when a named graph references a node missing from the default graph. Framing now skips that reference and checks the remaining values. Fixes [issue #420](https://github.com/digitalbazaar/pyld/issues/420).
 - Fixed `KeyError` when a context sets `@direction: null` and no default base direction is in effect.
 - Fixed `KeyError` when a context sets `@vocab: null` or `@language: null` and no vocabulary mapping or default language is in effect.
 - Fixed `iri_resolver.unresolve()` query/fragment reconstruction while cleaning up the resolver docstring.

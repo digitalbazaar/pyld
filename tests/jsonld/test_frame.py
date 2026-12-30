@@ -73,6 +73,26 @@ def test_frame_uses_identifier_issuer_option():
         ]
     }
 
+def test_frame_skips_references_missing_from_the_default_graph():
+    graph = "http://example.org/g"
+    prop = "http://example.org/p"
+    missing = {"@id": "http://example.org/x"}
+    present = {"@id": "http://example.org/y"}
+    subject = {"@id": "http://example.org/s", prop: [missing, present]}
+    doc = [
+        {"@id": graph, "@graph": [subject, {**missing, "@type": "http://example.org/T"}]},
+        {**present, "@type": "http://example.org/T"},
+    ]
+
+    def frame_for(ref):
+        return {"@graph": {"@id": graph, "@graph": {prop: ref}}}
+
+    # Only the second reference exists in the top-level subject map.
+    assert jsonld.frame(doc, frame_for(missing)) == {"@id": graph}
+    result = jsonld.frame(doc, frame_for(present))
+    assert result["@graph"][0]["@id"] == subject["@id"]
+
+
 def test_frame_reverse_embed_never_is_respected():
     # Issue 378: a misspelled state key ignored @embed: @never in @reverse frames
     ctx = {
