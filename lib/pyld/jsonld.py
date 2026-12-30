@@ -4648,11 +4648,16 @@ class JsonLdProcessor:
             # value of the associated property
             if '@reverse' in frame:
                 for reverse_prop, subframe in sorted(frame['@reverse'].items()):
+                    graph_subjects = state['graphMap'][state['graph']]
                     for subject, subject_value in state['subjects'].items():
+                        # A top-level subject may be absent from the named graph
+                        # being framed.
+                        if subject not in graph_subjects:
+                            continue
                         node_values = JsonLdProcessor.get_values(
                             subject_value, reverse_prop
                         )
-                        if [v for v in node_values if v['@id'] == id_]:
+                        if any(v.get('@id') == id_ for v in node_values):
                             # node has property referencing this subject, recurse
                             output['@reverse'] = output.get('@reverse', {})
                             JsonLdProcessor.add_value(
