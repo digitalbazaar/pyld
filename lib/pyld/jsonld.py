@@ -5005,8 +5005,11 @@ class JsonLdProcessor:
         """
         if '@id' not in value:
             return False
-        node_object = state['subjects'][value['@id']]
-        return node_object and self._filter_subject(state, node_object, pattern, flags)
+        # A reference inside a named graph may be absent from the top-level subjects.
+        node_object = state['subjects'].get(value['@id'])
+        if node_object is None:
+            return False
+        return self._filter_subject(state, node_object, pattern, flags)
 
     def _value_match(self, pattern, value):
         """
