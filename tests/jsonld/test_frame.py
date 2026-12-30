@@ -108,6 +108,44 @@ def test_frame_reverse_embed_never_is_respected():
 
     assert result["employees"] == {"@id": "ex:p1"}
 
+
+def test_frame_reverse_skips_literal_and_list_values():
+    prop = "http://example.org/p"
+    target = {"@id": "http://example.org/x"}
+    referrer = {"@id": "http://example.org/s", prop: ["literal", target]}
+    doc = [
+        {"@id": "http://example.org/d", prop: "literal"},
+        {"@id": "http://example.org/l", prop: {"@list": [target]}},
+        referrer,
+        {**target, "@type": "http://example.org/T"},
+    ]
+
+    result = jsonld.frame(doc, {**target, "@reverse": {prop: {"@embed": "@never"}}})
+
+    # Only the node which references the target is a reverse match.
+    assert result == {
+        **target,
+        "@type": "http://example.org/T",
+        "@reverse": {prop: {"@id": referrer["@id"]}},
+    }
+
+
+def test_frame_reverse_skips_subjects_missing_from_the_named_graph():
+    graph = "http://example.org/g"
+    prop = "http://example.org/p"
+    target = {"@id": "http://example.org/x"}
+    node = {**target, "@type": "http://example.org/T"}
+    doc = [
+        {"@id": graph, "@graph": [node]},
+        # This reference to the target exists only in the default graph.
+        {"@id": "http://example.org/d", prop: target},
+    ]
+    frame = {
+        "@graph": {"@id": graph, "@graph": {**target, "@reverse": {prop: {}}}},
+    }
+
+    assert jsonld.frame(doc, frame) == {"@id": graph, "@graph": [node]}
+
 # PR: https://github.com/digitalbazaar/pyld/pull/31
 
 FRAME_0001_IN = {
