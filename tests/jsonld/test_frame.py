@@ -110,6 +110,12 @@ def test_frame_reverse_embed_never_is_respected():
 
 
 def test_frame_reverse_skips_literal_and_list_values():
+    """
+    Only a node whose property directly references the framed node should be
+    a reverse match. Literal values and `@list` values of that property,
+    even a list which contains the framed node, should be skipped without
+    raising an error.
+    """
     prop = "http://example.org/p"
     target = {"@id": "http://example.org/x"}
     referrer = {"@id": "http://example.org/s", prop: ["literal", target]}
@@ -122,7 +128,6 @@ def test_frame_reverse_skips_literal_and_list_values():
 
     result = jsonld.frame(doc, {**target, "@reverse": {prop: {"@embed": "@never"}}})
 
-    # Only the node which references the target is a reverse match.
     assert result == {
         **target,
         "@type": "http://example.org/T",
@@ -131,6 +136,11 @@ def test_frame_reverse_skips_literal_and_list_values():
 
 
 def test_frame_reverse_skips_subjects_missing_from_the_named_graph():
+    """
+    When a named graph is framed, a node which references the framed node but
+    exists only in the default graph should be skipped without raising an
+    error, so the result has no `@reverse` entry.
+    """
     graph = "http://example.org/g"
     prop = "http://example.org/p"
     target = {"@id": "http://example.org/x"}
