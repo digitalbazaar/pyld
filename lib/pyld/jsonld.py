@@ -607,20 +607,6 @@ class JsonLdProcessor:
         else:
             remote_doc = {'contextUrl': None, 'documentUrl': None, 'document': input_}
 
-        try:
-            if remote_doc['document'] is None:
-                raise JsonLdError(
-                    'No remote document found at the given URL.',
-                    'jsonld.NullRemoteDocument',
-                )
-        except Exception as cause:
-            raise JsonLdError(
-                'Could not retrieve a JSON-LD document from the URL.',
-                'jsonld.LoadDocumentError',
-                {'remoteDoc': remote_doc},
-                code='loading document failed',
-            ) from cause
-
         # set default base
         options.setdefault('base', remote_doc['documentUrl'] or '')
 
