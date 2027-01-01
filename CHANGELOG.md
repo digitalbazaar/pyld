@@ -16,6 +16,7 @@
     - Added support for testing with different hashing algorithms
 - **BREAKING**: Added `maxPermutations` option to `jsonld.normalize()` (default: 10000). When exceeded, normalization raises `JsonLdError` with code `maximum canonicalization work exceeded`. Fixes test074c with respect to dataset poisoning
 - Added YAML-LD input through the optional `PyLD[yaml-ld]` extra. Untagged scalars resolve by the YAML 1.2 Core Schema, so dates such as `2018-04-01` stay strings; tags outside that schema are rejected.
+- `RequestsDocumentLoader` and `AioHttpDocumentLoader` load `application/ld+yaml` responses. YAML-LD that is not UTF-8 raises `JsonLdError` with code `invalid encoding`.
 
 ### Removed
 
