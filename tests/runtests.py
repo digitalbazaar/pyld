@@ -77,6 +77,7 @@ from typing_extensions import override
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from pyld import DocumentLoader, iri_resolver, jsonld
 from pyld.document_parsing import content_type_from_path, parse_document_text
+from pyld.documentloader.decoding import decode_yaml_ld, is_yaml_ld
 
 __copyright__ = 'Copyright (c) 2011-2013 Digital Bazaar, Inc.'
 __license__ = 'New BSD license'
@@ -811,7 +812,12 @@ class TestDocumentLoader(DocumentLoader):
                 self._strip_base(doc['documentUrl'])
             )
         try:
-            doc['document'] = read_file(filename)
+            if is_yaml_ld(content_type):
+                doc['document'] = decode_yaml_ld(Path(filename).read_bytes())
+            else:
+                doc['document'] = read_file(filename)
+        except jsonld.JsonLdError:
+            raise
         except Exception as e:
             raise Exception('loading document failed') from e
         return doc
@@ -996,7 +1002,6 @@ TEST_TYPES = {
             'specVersion': ['json-ld-1.0'],
             # YAML-LD suite: only currently failing cases (passing cases stay active)
             'idRegex': [
-                '.*yaml-ld/tests/manifest#cr-utf8-2-negative$',
                 # https://www.w3.org/TR/json-ld11-api/#expansion-algorithm drops a
                 # node that contains only `@id`, but these tests expect it.
                 '.*yaml-ld/tests/manifest#core-null-null$',
