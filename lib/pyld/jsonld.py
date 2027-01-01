@@ -46,7 +46,7 @@ from pyld.canon import (
     UnknownFormatError,
 )
 from pyld.context_resolver import ContextResolver
-from pyld.document_parsing import parse_content_type
+from pyld.document_parsing import parse_content_type, parse_json
 from pyld.identifier_issuer import IdentifierIssuer
 from pyld.iri_resolver import resolve, unresolve
 from pyld.options import (
@@ -6745,9 +6745,7 @@ def load_document(url, options, base=None, profile=None, request_profile=None):
                     options['base'] = html_options['base']
             else:
                 # parse JSON
-                remote_doc['document'] = json.loads(
-                    remote_doc['document'].removeprefix('\ufeff')
-                )
+                remote_doc['document'] = parse_json(remote_doc['document'])
         except JsonLdError as cause:
             raise cause
         except Exception as cause:
