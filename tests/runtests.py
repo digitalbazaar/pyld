@@ -997,9 +997,6 @@ TEST_TYPES = {
             # YAML-LD suite: only currently failing cases (passing cases stay active)
             'idRegex': [
                 '.*yaml-ld/tests/manifest#cr-utf8-2-negative$',
-                '.*yaml-ld/tests/manifest#mixed-script-types$',
-                '.*yaml-ld/tests/manifest#html-dedent-needed$',
-                '.*yaml-ld/tests/manifest#html-dedent-not-needed$',
                 # https://www.w3.org/TR/json-ld11-api/#expansion-algorithm drops a
                 # node that contains only `@id`, but these tests expect it.
                 '.*yaml-ld/tests/manifest#core-null-null$',
