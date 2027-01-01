@@ -18,6 +18,7 @@ CONTENT_TYPES = {
     '.htm': 'text/html',
     '.xhtml': 'application/xhtml+xml',
 }
+SCRIPT_CONTENT_TYPES = ('application/ld+json', 'application/ld+yaml')
 
 
 def parse_content_type(content_type: str) -> tuple[str, str | None]:
