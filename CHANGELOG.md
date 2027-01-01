@@ -24,6 +24,7 @@
 
 - Fixed documents with a leading UTF-8 byte order mark (BOM) failing to load from local files and standard input.
 - Preserved RDF literal lexical forms when converting through RDFLib, including canonical double output, large numeric values, and compound literal handling.
+- `jsonld.expand()` returns an empty array for a null document, as the [JSON-LD API](https://www.w3.org/TR/json-ld11-api/#dom-jsonldprocessor-expand) requires, instead of raising `loading document failed`. `jsonld.flatten()`, `jsonld.frame()`, `jsonld.to_rdf()` and `jsonld.normalize()` accept a null document for the same reason. A loader that returns no document still raises that error.
 - Fixed the active context clone dropping the default base direction: `@direction` now survives context layers like `@language`. Fixes [issue #337](https://github.com/digitalbazaar/pyld/issues/337).
 - Fixed `@embed: @never` being ignored for reverse-framed properties because of a misspelled `embedded` framing state key. Fixes [issue #378](https://github.com/digitalbazaar/pyld/issues/378).
 - `jsonld.frame()` no longer raises `KeyError` for a frame with `@reverse` when the reversed property has a literal or list value, or when the referring node is absent from the named graph being framed.
