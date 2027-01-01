@@ -6,9 +6,14 @@ from email.utils import collapse_rfc2231_value
 from pathlib import Path
 from typing import Any
 
+from pyld.documentloader.base import RemoteDocument
+from pyld.yaml_ld import parse_yaml
+
 CONTENT_TYPES = {
     '.jsonld': 'application/ld+json',
     '.json': 'application/json',
+    '.yamlld': 'application/ld+yaml',
+    '.yaml': 'application/ld+yaml',
     '.html': 'text/html',
     '.htm': 'text/html',
     '.xhtml': 'application/xhtml+xml',
@@ -34,6 +39,24 @@ def parse_content_type(content_type: str) -> tuple[str, str | None]:
 def content_type_from_path(path: Path) -> str | None:
     """Identify a document's media type from its path extension."""
     return CONTENT_TYPES.get(path.suffix.lower())
+
+
+def parse_document(remote_document: RemoteDocument) -> RemoteDocument:
+    """Return a shallow copy with structured document text parsed."""
+    return {
+        **remote_document,
+        'document': parse_document_text(
+            remote_document['document'], remote_document['contentType']
+        ),
+    }
+
+
+def parse_document_text(document: str, content_type: str) -> Any:
+    """Parse structured document text, defaulting to JSON for other media types."""
+    if parse_content_type(content_type)[0] == 'application/ld+yaml':
+        return parse_yaml(document)
+    else:
+        return parse_json(document)
 
 
 def parse_json(document: str) -> Any:
