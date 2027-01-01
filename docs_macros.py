@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT_DIR / 'lib'))
 sys.path.insert(0, str(ROOT_DIR / 'tests'))
 
 _SOURCE_LANG = {
+    '.yamlld': 'yaml',
     '.yaml': 'yaml',
     '.yml': 'yaml',
     '.jsonld': 'json',
@@ -29,6 +30,7 @@ MANIFEST_BASES = {
     'frame-manifest': 'https://w3c.github.io/json-ld-framing/tests',
     'manifest-urgna2012': 'https://w3c.github.io/rdf-canon/tests',
     'manifest-urdna2015': 'https://w3c.github.io/rdf-canon/tests',
+    'manifest': 'https://w3c.github.io/yaml-ld/tests',
 }
 DEFAULT_TEST_BASE = 'https://w3c.github.io/json-ld-api/tests'
 
@@ -36,6 +38,7 @@ _SKIP_ID_PATTERN = re.compile(r'^\.\*(?P<manifest>[^#]+)#(?P<test_id>[^$]+)\$$')
 _MANIFEST_PATHS = (
     ROOT_DIR / 'specifications' / 'json-ld-api' / 'tests',
     ROOT_DIR / 'specifications' / 'json-ld-framing' / 'tests',
+    ROOT_DIR / 'specifications' / 'yaml-ld' / 'tests',
 )
 
 
@@ -43,12 +46,19 @@ def _parse_skip_id_regex(pattern):
     match = _SKIP_ID_PATTERN.fullmatch(pattern)
     if not match:
         return None
-    return match.group('manifest'), match.group('test_id')
+    # Suite-scoped patterns may include a path prefix, e.g.
+    # .*yaml-ld/tests/manifest#two-documents-from-stream$
+    manifest = match.group('manifest')
+    if '/' in manifest:
+        manifest = manifest.rsplit('/', 1)[-1]
+    return manifest, match.group('test_id')
 
 
 def _test_url(manifest, test_id):
-    base = MANIFEST_BASES.get(manifest, DEFAULT_TEST_BASE)
-    return f'{base}/{manifest}.html#{test_id}'
+    # Basename only — suite-scoped regex captures may still contain '/'.
+    manifest_name = manifest.rsplit('/', 1)[-1]
+    base = MANIFEST_BASES.get(manifest_name, DEFAULT_TEST_BASE)
+    return f'{base}/{manifest_name}.html#{test_id}'
 
 
 def _jsonld_values(data, key):
@@ -69,7 +79,11 @@ def _manifest_entries():
     for manifest_dir in _MANIFEST_PATHS:
         if not manifest_dir.exists():
             continue
-        for path in sorted(manifest_dir.glob('*-manifest.jsonld')):
+        paths = {
+            *manifest_dir.glob('*-manifest.jsonld'),
+            *manifest_dir.glob('manifest.jsonld'),
+        }
+        for path in sorted(paths):
             data = json.loads(path.read_text())
             manifest = path.stem
             for entry in _jsonld_values(data, 'sequence'):
@@ -91,6 +105,11 @@ def _skip_reason(test_type, skip, test):
     entry = test['entry']
     for pattern in skip.get('idRegex', []):
         if re.match(pattern, test_id):
+            return f'Explicit skip (`{test_type}`)'
+        # Suite-scoped patterns (e.g. .*yaml-ld/tests/manifest#id$) still
+        # refer to the same short manifest#id used in local entries.
+        parsed = _parse_skip_id_regex(pattern)
+        if parsed and f'{parsed[0]}#{parsed[1]}' == test_id:
             return f'Explicit skip (`{test_type}`)'
 
     for pattern in skip.get('descriptionRegex', []):
