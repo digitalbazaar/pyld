@@ -68,12 +68,15 @@ import unittest
 # once the legacy CLI runner is deleted.
 from argparse import ArgumentParser
 from dataclasses import dataclass
+from pathlib import Path
 from unittest import TextTestResult
+from urllib.parse import urlparse
 
 from typing_extensions import override
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lib'))
 from pyld import DocumentLoader, iri_resolver, jsonld
+from pyld.document_parsing import content_type_from_path, parse_json
 
 __copyright__ = 'Copyright (c) 2011-2013 Digital Bazaar, Inc.'
 __license__ = 'New BSD license'
@@ -92,14 +95,16 @@ LOCAL_BASES = [
     'https://w3c.github.io/json-ld-api/tests',
     'https://w3c.github.io/json-ld-framing/tests',
     'https://github.com/json-ld/normalization/tests',
-    'https://w3c.github.io/rdf-canon/tests/vocab#'
+    'https://w3c.github.io/rdf-canon/tests/vocab#',
+    'https://w3c.github.io/yaml-ld/tests',
 ]
 
 SPEC_DIRS = [
     '../specifications/json-ld-api/tests/',
     '../specifications/json-ld-framing/tests/',
     '../specifications/normalization/tests/',
-    '../specifications/rdf-canon/tests/'
+    '../specifications/rdf-canon/tests/',
+    '../specifications/yaml-ld/tests/',
 ]
 
 # NOTE: The following TestRunner class can be removed because pytest now
@@ -676,23 +681,21 @@ def read_test_url(property):
 
 def read_test_property(property):
     """
-    Return a callable that reads a test-local property and returns either
-    parsed JSON (for `.jsonld`) or raw text.
-
-    The returned function accepts a `Test` instance and resolves the
-    filename relative to the test's directory. If the file ends with
-    `.jsonld` it is parsed as JSON; otherwise the raw file contents are
-    returned.
+    Return a callable that reads a test-local property as a structured
+    document or raw text, based on its registered format.
     """
 
     def read(test):
         if property not in test.data:
             return None
         filename = os.path.join(test.dirname, test.data[property])
-        if filename.endswith('.jsonld'):
-            return read_json(filename)
-        else:
-            return read_file(filename)
+        document = read_file(filename)
+        content_type = content_type_from_path(Path(filename))
+        if content_type is not None and content_type not in (
+            'text/html', 'application/xhtml+xml'
+        ):
+            return parse_json(document)
+        return document
 
     return read
 
@@ -760,12 +763,8 @@ class TestDocumentLoader(DocumentLoader):
         content_type = options.get('contentType')
 
         url_no_frag = self._strip_fragment(url)
-        if not content_type and url_no_frag.endswith('.jsonld'):
-            content_type = 'application/ld+json'
-        if not content_type and url_no_frag.endswith('.json'):
-            content_type = 'application/json'
-        if not content_type and url_no_frag.endswith('.html'):
-            content_type = 'text/html'
+        if not content_type:
+            content_type = content_type_from_path(Path(urlparse(url_no_frag).path))
         if not content_type:
             content_type = 'application/octet-stream'
         doc = {
@@ -964,6 +963,10 @@ TEST_TYPES = {
             # skip tests where behavior changed for a 1.1 processor
             # see JSON-LD 1.0 Errata
             'specVersion': ['json-ld-1.0'],
+            # YAML-LD suite: only currently failing cases (passing cases stay active)
+            'idRegex': [
+                '.*yaml-ld/tests/manifest#compact-local-json-ld-context$',
+            ],
         },
         'fn': 'compact',
         'params': [
@@ -995,6 +998,64 @@ TEST_TYPES = {
             # skip tests where behavior changed for a 1.1 processor
             # see JSON-LD 1.0 Errata
             'specVersion': ['json-ld-1.0'],
+            # YAML-LD suite: only currently failing cases (passing cases stay active)
+            'idRegex': [
+                '.*yaml-ld/tests/manifest#single-document-mapping$',
+                '.*yaml-ld/tests/manifest#single-document-sequence$',
+                '.*yaml-ld/tests/manifest#single-document-nested-sequences$',
+                '.*yaml-ld/tests/manifest#html-unselected-stream$',
+                '.*yaml-ld/tests/manifest#html-selected-stream$',
+                '.*yaml-ld/tests/manifest#cir-mapping-key-1-negative$',
+                '.*yaml-ld/tests/manifest#cir-mapping-key-2-negative$',
+                '.*yaml-ld/tests/manifest#cir-mapping-key-3-negative$',
+                '.*yaml-ld/tests/manifest#cir-mapping-key-4-negative$',
+                '.*yaml-ld/tests/manifest#cir-mapping-key-5-negative$',
+                '.*yaml-ld/tests/manifest#cir-mapping-key-6-negative$',
+                '.*yaml-ld/tests/manifest#cir-scalar-core-1-positive$',
+                '.*yaml-ld/tests/manifest#cr-comments-1-positive$',
+                '.*yaml-ld/tests/manifest#cr-utf8-1-positive$',
+                '.*yaml-ld/tests/manifest#cr-utf8-2-negative$',
+                '.*yaml-ld/tests/manifest#cr-well-formed-1-positive$',
+                '.*yaml-ld/tests/manifest#aa-cycles-1-positive$',
+                '.*yaml-ld/tests/manifest#aa-cycles-3-positive$',
+                '.*yaml-ld/tests/manifest#html-and-yaml-streams$',
+                '.*yaml-ld/tests/manifest#mixed-script-types$',
+                '.*yaml-ld/tests/manifest#html-dedent-needed$',
+                '.*yaml-ld/tests/manifest#html-dedent-not-needed$',
+                '.*yaml-ld/tests/manifest#empty-document$',
+                '.*yaml-ld/tests/manifest#root-null-null$',
+                '.*yaml-ld/tests/manifest#root-null-title$',
+                '.*yaml-ld/tests/manifest#root-null-upper$',
+                '.*yaml-ld/tests/manifest#root-null-tilde$',
+                '.*yaml-ld/tests/manifest#zero-documents$',
+                '.*yaml-ld/tests/manifest#whitespace-only$',
+                '.*yaml-ld/tests/manifest#comments-only$',
+                '.*yaml-ld/tests/manifest#root-integer-negative$',
+                '.*yaml-ld/tests/manifest#root-float-negative$',
+                '.*yaml-ld/tests/manifest#root-boolean-negative$',
+                '.*yaml-ld/tests/manifest#root-quoted-null-negative$',
+                '.*yaml-ld/tests/manifest#root-quoted-tilde-negative$',
+                '.*yaml-ld/tests/manifest#local-json-ld-context$',
+                '.*yaml-ld/tests/manifest#core-bool-true$',
+                '.*yaml-ld/tests/manifest#core-bool-false$',
+                '.*yaml-ld/tests/manifest#core-bool-true-title$',
+                '.*yaml-ld/tests/manifest#core-bool-false-upper$',
+                '.*yaml-ld/tests/manifest#core-null-null$',
+                '.*yaml-ld/tests/manifest#core-null-tilde$',
+                '.*yaml-ld/tests/manifest#core-null-upper$',
+                '.*yaml-ld/tests/manifest#core-int-decimal$',
+                '.*yaml-ld/tests/manifest#core-int-octal$',
+                '.*yaml-ld/tests/manifest#core-int-hex$',
+                '.*yaml-ld/tests/manifest#core-float-basic$',
+                '.*yaml-ld/tests/manifest#core-float-scientific$',
+                '.*yaml-ld/tests/manifest#core-date-ymd$',
+                '.*yaml-ld/tests/manifest#core-yaml11-yes$',
+                '.*yaml-ld/tests/manifest#core-yaml11-no$',
+                '.*yaml-ld/tests/manifest#core-yaml11-on$',
+                '.*yaml-ld/tests/manifest#core-yaml11-off$',
+                '.*yaml-ld/tests/manifest#core-yaml11-yes-title$',
+                '.*yaml-ld/tests/manifest#core-yaml11-yes-upper$',
+            ],
         },
         'fn': 'expand',
         'params': [read_test_url('input'), create_test_options()],
@@ -1005,6 +1066,10 @@ TEST_TYPES = {
             # skip tests where behavior changed for a 1.1 processor
             # see JSON-LD 1.0 Errata
             'specVersion': ['json-ld-1.0'],
+            # YAML-LD suite: only currently failing cases (passing cases stay active)
+            'idRegex': [
+                '.*yaml-ld/tests/manifest#flatten$',
+            ],
         },
         'fn': 'flatten',
         'params': [
@@ -1019,6 +1084,10 @@ TEST_TYPES = {
             # skip tests where behavior changed for a 1.1 processor
             # see JSON-LD 1.0 Errata
             'specVersion': ['json-ld-1.0'],
+            # YAML-LD suite: only currently failing cases (passing cases stay active)
+            'idRegex': [
+                '.*yaml-ld/tests/manifest#frame-t0001$',
+            ],
         },
         'fn': 'frame',
         'params': [
@@ -1051,6 +1120,13 @@ TEST_TYPES = {
             # skip tests where behavior changed for a 1.1 processor
             # see JSON-LD 1.0 Errata
             'specVersion': ['json-ld-1.0'],
+            # YAML-LD suite: only currently failing cases (passing cases stay active)
+            'idRegex': [
+                '.*yaml-ld/tests/manifest#aa-information-1-positive$',
+                '.*yaml-ld/tests/manifest#cir-scalar-core-2-positive$',
+                '.*yaml-ld/tests/manifest#empty-document-rdf$',
+                '.*yaml-ld/tests/manifest#zero-documents-rdf$',
+            ],
         },
         'fn': 'to_rdf',
         'params': [

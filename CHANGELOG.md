@@ -24,12 +24,15 @@
 
 - Fixed documents with a leading UTF-8 byte order mark (BOM) failing to load from local files and standard input.
 - Preserved RDF literal lexical forms when converting through RDFLib, including canonical double output, large numeric values, and compound literal handling.
+- `jsonld.expand()` returns an empty array for a null document, as the [JSON-LD API](https://www.w3.org/TR/json-ld11-api/#dom-jsonldprocessor-expand) requires, instead of raising `loading document failed`. `jsonld.flatten()`, `jsonld.frame()`, `jsonld.to_rdf()` and `jsonld.normalize()` accept a null document for the same reason. A loader that returns no document still raises that error.
 - Fixed the active context clone dropping the default base direction: `@direction` now survives context layers like `@language`. Fixes [issue #337](https://github.com/digitalbazaar/pyld/issues/337).
 - Fixed `@embed: @never` being ignored for reverse-framed properties because of a misspelled `embedded` framing state key. Fixes [issue #378](https://github.com/digitalbazaar/pyld/issues/378).
 - `jsonld.frame()` no longer raises `KeyError` for a frame with `@reverse` when the reversed property has a literal or list value, or when the referring node is absent from the named graph being framed.
+- `jsonld.expand()` raises `JsonLdError` with code `loading document failed` when a cycle in the document makes expansion recurse without end, instead of `RecursionError`.
 - Fixed `KeyError` when a context sets `@direction: null` and no default base direction is in effect.
 - Fixed `KeyError` when a context sets `@vocab: null` or `@language: null` and no vocabulary mapping or default language is in effect.
 - Fixed `iri_resolver.unresolve()` query/fragment reconstruction while cleaning up the resolver docstring.
+- HTML script selection parses the script media type. It ignores case and parameters other than `profile`, no longer accepts other types that start with `application/ld+json`, and matches one IRI in a quoted `profile` list.
 - Invalid IRI base values within lists are now skipped when serializing to RDF. Fixes [toRdf#tli12](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli12) and [toRdf#tli14](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli14).
 - Literals with invalid `@language` no longer output triples. Fixes [toRdf#twf05](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#twf05).
 - IRI validation now detects multiple # fragments so these IRI's are skipped during toRDF. Fixes [toRdf#te111](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#te111) and [toRdf#te112](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#te112).
