@@ -12,10 +12,11 @@ class YamlLdError(ValueError):
 def parse_yaml(document):
     """Construct a mapping, sequence, or null from one YAML 1.2 document."""
     from ruamel.yaml import YAML
-    from ruamel.yaml.constructor import SafeConstructor
     from ruamel.yaml.nodes import ScalarNode
 
-    class YamlLdConstructor(SafeConstructor):
+    from pyld.yaml_core_schema import CoreSchemaConstructor, CoreSchemaResolver
+
+    class YamlLdConstructor(CoreSchemaConstructor):
         def construct_mapping(self, node, deep=False):
             for key_node, _ in node.value:
                 if (
@@ -37,6 +38,7 @@ def parse_yaml(document):
 
     parser = YAML(typ='safe', pure=True)
     parser.Constructor = YamlLdConstructor
+    parser.Resolver = CoreSchemaResolver
     parser.version = (1, 2)
     parsed_document = parser.load(document)
     if parsed_document is not None and not isinstance(parsed_document, (dict, list)):
