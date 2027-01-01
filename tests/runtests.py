@@ -996,10 +996,7 @@ TEST_TYPES = {
             'specVersion': ['json-ld-1.0'],
             # YAML-LD suite: only currently failing cases (passing cases stay active)
             'idRegex': [
-                '.*yaml-ld/tests/manifest#html-unselected-stream$',
-                '.*yaml-ld/tests/manifest#html-selected-stream$',
                 '.*yaml-ld/tests/manifest#cr-utf8-2-negative$',
-                '.*yaml-ld/tests/manifest#html-and-yaml-streams$',
                 '.*yaml-ld/tests/manifest#mixed-script-types$',
                 '.*yaml-ld/tests/manifest#html-dedent-needed$',
                 '.*yaml-ld/tests/manifest#html-dedent-not-needed$',
