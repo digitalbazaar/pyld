@@ -30,6 +30,7 @@
 - Fixed `KeyError` when a context sets `@direction: null` and no default base direction is in effect.
 - Fixed `KeyError` when a context sets `@vocab: null` or `@language: null` and no vocabulary mapping or default language is in effect.
 - Fixed `iri_resolver.unresolve()` query/fragment reconstruction while cleaning up the resolver docstring.
+- HTML script selection parses the script media type. It ignores case and parameters other than `profile`, no longer accepts other types that start with `application/ld+json`, and matches one IRI in a quoted `profile` list.
 - Invalid IRI base values within lists are now skipped when serializing to RDF. Fixes [toRdf#tli12](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli12) and [toRdf#tli14](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#tli14).
 - Literals with invalid `@language` no longer output triples. Fixes [toRdf#twf05](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#twf05).
 - IRI validation now detects multiple # fragments so these IRI's are skipped during toRDF. Fixes [toRdf#te111](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#te111) and [toRdf#te112](https://w3c.github.io/json-ld-api/tests/toRdf-manifest#te112).
