@@ -71,7 +71,7 @@ from pyld.util import (
     has_cycles,
     to_legacy_dataset,
 )
-from pyld.yaml_ld import YamlLdError
+from pyld.yaml_ld import YamlLdError, is_yaml_available
 
 __all__ = [
     '__copyright__',
@@ -6703,9 +6703,12 @@ def load_document(url, options, base=None, profile=None, request_profile=None):
     # content negotiation with servers that serve both formats at the same URL,
     # such as https://www.w3.org/ns/activitystreams
     # See: https://github.com/digitalbazaar/pyld/pull/170
+    # Offer YAML-LD only when its parser is installed.
+    yaml_ld_range = 'application/ld+yaml;q=0.9, ' if is_yaml_available() else ''
     headers = {
         'Accept': (
             'application/ld+json, '
+            f'{yaml_ld_range}'
             'application/json;q=0.8, '
             'text/html;q=0.5, '
             'application/xhtml+xml;q=0.5'
