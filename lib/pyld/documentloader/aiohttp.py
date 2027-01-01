@@ -15,6 +15,7 @@ import urllib.parse as urllib_parse
 
 from pyld import iri_resolver
 from pyld.documentloader.base import DocumentLoader, RemoteDocument
+from pyld.documentloader.decoding import decode_yaml_ld, is_yaml_ld
 from pyld.jsonld import (JsonLdError, parse_link_header, LINK_HEADER_REL)
 
 
@@ -94,7 +95,9 @@ class AioHttpDocumentLoader(DocumentLoader):
                         linked_context = parse_link_header(link_header).get(
                             LINK_HEADER_REL)
                         # only 1 related link header permitted
-                        if linked_context and content_type != 'application/ld+json':
+                        if (linked_context and
+                                content_type != 'application/ld+json' and
+                                not is_yaml_ld(content_type)):
                             if isinstance(linked_context, list):
                                 raise JsonLdError(
                                     'URL could not be dereferenced, '
@@ -113,7 +116,10 @@ class AioHttpDocumentLoader(DocumentLoader):
                             doc['documentUrl'] = iri_resolver.resolve(
                                 linked_alternate['target'], url)
                             return await self.async_loader(doc['documentUrl'], headers)
-                    doc['document'] = await response.json(content_type=None)
+                    if is_yaml_ld(content_type):
+                        doc['document'] = decode_yaml_ld(await response.read())
+                    else:
+                        doc['document'] = await response.json(content_type=None)
                     return doc
         except JsonLdError as e:
             raise e
