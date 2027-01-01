@@ -27,6 +27,7 @@
 - Fixed the active context clone dropping the default base direction: `@direction` now survives context layers like `@language`. Fixes [issue #337](https://github.com/digitalbazaar/pyld/issues/337).
 - Fixed `@embed: @never` being ignored for reverse-framed properties because of a misspelled `embedded` framing state key. Fixes [issue #378](https://github.com/digitalbazaar/pyld/issues/378).
 - `jsonld.frame()` no longer raises `KeyError` for a frame with `@reverse` when the reversed property has a literal or list value, or when the referring node is absent from the named graph being framed.
+- `jsonld.expand()` raises `JsonLdError` with code `loading document failed` when a cycle in the document makes expansion recurse without end, instead of `RecursionError`.
 - Fixed `KeyError` when a context sets `@direction: null` and no default base direction is in effect.
 - Fixed `KeyError` when a context sets `@vocab: null` or `@language: null` and no vocabulary mapping or default language is in effect.
 - Fixed `iri_resolver.unresolve()` query/fragment reconstruction while cleaning up the resolver docstring.
