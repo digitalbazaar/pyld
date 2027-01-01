@@ -998,7 +998,6 @@ TEST_TYPES = {
             'idRegex': [
                 '.*yaml-ld/tests/manifest#html-unselected-stream$',
                 '.*yaml-ld/tests/manifest#html-selected-stream$',
-                '.*yaml-ld/tests/manifest#cir-document-content-1-negative$',
                 '.*yaml-ld/tests/manifest#cir-mapping-key-1-negative$',
                 '.*yaml-ld/tests/manifest#cir-mapping-key-2-negative$',
                 '.*yaml-ld/tests/manifest#cir-mapping-key-3-negative$',
@@ -1010,12 +1009,6 @@ TEST_TYPES = {
                 '.*yaml-ld/tests/manifest#mixed-script-types$',
                 '.*yaml-ld/tests/manifest#html-dedent-needed$',
                 '.*yaml-ld/tests/manifest#html-dedent-not-needed$',
-                '.*yaml-ld/tests/manifest#root-string-negative$',
-                '.*yaml-ld/tests/manifest#root-integer-negative$',
-                '.*yaml-ld/tests/manifest#root-float-negative$',
-                '.*yaml-ld/tests/manifest#root-boolean-negative$',
-                '.*yaml-ld/tests/manifest#root-quoted-null-negative$',
-                '.*yaml-ld/tests/manifest#root-quoted-tilde-negative$',
                 # https://www.w3.org/TR/json-ld11-api/#expansion-algorithm drops a
                 # node that contains only `@id`, but these tests expect it.
                 '.*yaml-ld/tests/manifest#core-null-null$',
