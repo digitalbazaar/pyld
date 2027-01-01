@@ -1,0 +1,22 @@
+name: Conformance
+
+on:
+  pull_request:
+    branches:
+      - '**'
+
+permissions: {}
+
+concurrency:
+  group: conformance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Runs the W3C test suites on the pull request and on its base, and shows the changed results in the job summary.
+  compare:
+    permissions:
+      contents: read
+    # Keep the same commit as in `conformance-comment.yaml`.
+    uses: iolanta-tech/earl.report/.github/workflows/compare-implementation.yml@b4dc8c12ba7afe45e8f26a24811feca347427127
+    with:
+      implementation: pyld
