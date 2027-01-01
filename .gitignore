@@ -19,3 +19,6 @@ tests/data/test_caching.json
 
 # Local version file for pyenv
 .python-version
+
+# Codex CLI
+.codex
