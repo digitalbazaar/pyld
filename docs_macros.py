@@ -5,15 +5,25 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 import yaml
 from mkdocs.utils.meta import YAML_RE
 from yaml import SafeLoader
 
 ROOT_DIR = Path(__file__).resolve().parent
-EXAMPLES_DIR = ROOT_DIR / 'docs' / 'examples'
+DOCS_DIR = ROOT_DIR / 'docs'
+EXAMPLES_DIR = DOCS_DIR / 'examples'
 sys.path.insert(0, str(ROOT_DIR / 'lib'))
 sys.path.insert(0, str(ROOT_DIR / 'tests'))
+
+_SOURCE_LANG = {
+    '.yaml': 'yaml',
+    '.yml': 'yaml',
+    '.jsonld': 'json',
+    '.json': 'json',
+    '.py': 'python',
+}
 
 MANIFEST_BASES = {
     'frame-manifest': 'https://w3c.github.io/json-ld-framing/tests',
@@ -114,6 +124,13 @@ def _example_path(name):
     return path
 
 
+def _docs_path(rel):
+    path = (DOCS_DIR / rel).resolve()
+    if not path.is_relative_to(DOCS_DIR.resolve()):
+        raise ValueError(f'Invalid docs path: {rel}')
+    return path
+
+
 def _github_branch():
     branch = os.environ.get('GITHUB_REF_NAME')
     if branch:
@@ -129,10 +146,20 @@ def _github_branch():
     return 'master'
 
 
-def _example_github_url(name, repo_url):
-    rel_path = Path('docs/examples') / name
+def _docs_github_url(rel, repo_url):
     branch = 'master'
-    return f'{repo_url.rstrip("/")}/blob/{branch}/{rel_path.as_posix()}'
+    return f'{repo_url.rstrip("/")}/blob/{branch}/docs/{Path(rel).as_posix()}'
+
+
+def _example_github_url(name, repo_url):
+    return _docs_github_url(Path('examples') / name, repo_url)
+
+
+def _example_admonition(title, body, indent=0):
+    content_indent = indent + 4
+    pad = ' ' * content_indent
+    indented = '\n'.join(f'{pad}{line}' for line in body.splitlines())
+    return f'!!! example "{title}"\n\n{indented}\n'
 
 
 def _human_date(value):
@@ -169,7 +196,32 @@ def _adr_metadata_date(value):
     return f':material-calendar-clock: {_human_date(value)}'
 
 
-def _adr_metadata(date, status):
+def _documentation_url(url, site_url):
+    """Resolve a documentation-root path within the current deployment.
+
+    Paths such as `/project/` are relative to the documentation root, including
+    the version added to `site_url` by mike. External URLs, relative paths,
+    and same-page fragments retain their existing meaning.
+    """
+    target = urlsplit(url)
+    if target.scheme or target.netloc or not target.path.startswith('/'):
+        return url
+    deployment_path = urlsplit(site_url or '').path.rstrip('/')
+    path = f'{deployment_path}/{target.path.lstrip("/")}'
+    return urlunsplit(('', '', path, target.query, target.fragment))
+
+
+def _adr_metadata_prerequisite(value, site_url=''):
+    if not value:
+        return ''
+    title = value.get('title')
+    url = value.get('url')
+    if not title or not url:
+        return ''
+    return f'Depends on [{title}]({_documentation_url(url, site_url)})'
+
+
+def _adr_metadata(date, status, prerequisite=None, site_url=''):
     kind = _ADR_STATUS_ADMONITION.get(str(status).lower(), 'note')
     parts = []
     label = _adr_status_label(status)
@@ -178,6 +230,9 @@ def _adr_metadata(date, status):
     date_part = _adr_metadata_date(date)
     if date_part:
         parts.append(date_part)
+    prerequisite_part = _adr_metadata_prerequisite(prerequisite, site_url)
+    if prerequisite_part:
+        parts.append(prerequisite_part)
     title = ' · '.join(parts)
     return f'!!! {kind} "{title}"\n'
 
@@ -221,8 +276,12 @@ def define_env(env):
         return _adr_status(value)
 
     @env.macro
-    def adr_metadata(date, status):
-        return _adr_metadata(date, status)
+    def documentation_url(path):
+        return _documentation_url(path, env.conf.get('site_url', ''))
+
+    @env.macro
+    def adr_metadata(date, status, prerequisite=None):
+        return _adr_metadata(date, status, prerequisite, env.conf.get('site_url', ''))
 
     @env.macro
     def bundled_contexts_table():
@@ -335,10 +394,7 @@ def define_env(env):
             f'```python\n{source}```\n\n'
             f'```{output_lang} title="Output"\n{result.stdout}```'
         )
-        content_indent = indent + 4
-        pad = ' ' * content_indent
-        indented = '\n'.join(f'{pad}{line}' for line in body.splitlines())
-        return f'!!! example "{title}"\n\n{indented}\n'
+        return _example_admonition(title, body, indent=indent)
 
     @env.macro
     def example_data(name, indent=0):
@@ -355,10 +411,7 @@ def define_env(env):
             f'</span>'
         )
         body = f'```{lang}\n{source}\n```'
-        content_indent = indent + 4
-        pad = ' ' * content_indent
-        indented = '\n'.join(f'{pad}{line}' for line in body.splitlines())
-        return f'!!! example "{title}"\n\n{indented}\n'
+        return _example_admonition(title, body, indent=indent)
 
     @env.macro
     def terminal(command, title='pyld', indent=0):
@@ -393,3 +446,18 @@ def define_env(env):
         return lines[0] + '\n' + '\n'.join(
             f'{pad}{line}' if line else line for line in lines[1:]
         )
+
+    @env.macro
+    def source_file(rel, indent=0):
+        """Include a docs file in an example admonition with a GitHub source link."""
+        path = _docs_path(rel)
+        source = path.read_text().rstrip()
+        github_url = _docs_github_url(rel, env.conf['repo_url'])
+        lang = _SOURCE_LANG.get(path.suffix.lower(), 'text')
+        title = (
+            f'Example<span class="example-source-link" markdown>'
+            f':fontawesome-brands-github: [`{path.name}`]({github_url})'
+            f'</span>'
+        )
+        body = f'```{lang}\n{source}\n```'
+        return _example_admonition(title, body, indent=indent)
