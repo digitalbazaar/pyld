@@ -1,0 +1,21 @@
+name: Conformance comment
+
+on:
+  # A run for a pull request from a fork cannot comment, so this separate workflow does it.
+  # It runs no code of the pull request, and earl.report checks the results before it shows them.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Conformance]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    permissions:
+      actions: read         # For downloading the results of the other workflow
+      contents: read        # For checkout
+      pull-requests: write  # For creating/updating the PR comment
+    # Keep the same commit as in `conformance.yaml`.
+    uses: iolanta-tech/earl.report/.github/workflows/comment-comparison.yml@b4dc8c12ba7afe45e8f26a24811feca347427127
+    with:
+      implementation: pyld
