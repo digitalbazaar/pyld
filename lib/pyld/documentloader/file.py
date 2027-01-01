@@ -14,6 +14,7 @@ from pyld.document_parsing import (
     content_type_from_path,
 )
 from pyld.documentloader.base import DocumentLoader, RemoteDocument
+from pyld.documentloader.decoding import decode_yaml_ld, is_yaml_ld
 from pyld.jsonld import JsonLdError
 
 
@@ -83,7 +84,10 @@ class FileDocumentLoader(DocumentLoader):
             )
 
         try:
-            document = path.read_text(encoding='utf-8')
+            if is_yaml_ld(content_type):
+                document = decode_yaml_ld(path.read_bytes())
+            else:
+                document = path.read_text(encoding='utf-8')
         except OSError as cause:
             raise JsonLdError(
                 'Could not retrieve a JSON-LD document from the URL.',

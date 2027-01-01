@@ -1,5 +1,6 @@
 """YAML parsing for YAML-LD documents."""
 
+from importlib.util import find_spec
 from math import isfinite
 
 
@@ -7,6 +8,11 @@ class YamlLdError(ValueError):
     """YAML-LD syntax error with a processing error code."""
 
     code = 'mapping-key-error'
+
+
+def is_yaml_available() -> bool:
+    """Check whether the optional `ruamel.yaml` parser is installed."""
+    return find_spec('ruamel') is not None and find_spec('ruamel.yaml') is not None
 
 
 def parse_yaml(document):

@@ -250,3 +250,12 @@ def test_load_document_accepts_utf8_bom(tmp_path):
     )
 
     assert result['document'] == _PERSON
+
+
+def test_file_document_loader_rejects_yaml_ld_that_is_not_utf_8(tmp_path):
+    """A YAML-LD file in another encoding has its own error code."""
+    path = tmp_path / 'document.yamlld'
+    path.write_bytes('a: café'.encode('utf-16'))
+    with pytest.raises(JsonLdError) as error:
+        FileDocumentLoader()(path.as_uri(), {})
+    assert error.value.code == 'invalid encoding'
