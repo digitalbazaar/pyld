@@ -998,12 +998,6 @@ TEST_TYPES = {
             'idRegex': [
                 '.*yaml-ld/tests/manifest#html-unselected-stream$',
                 '.*yaml-ld/tests/manifest#html-selected-stream$',
-                '.*yaml-ld/tests/manifest#cir-mapping-key-1-negative$',
-                '.*yaml-ld/tests/manifest#cir-mapping-key-2-negative$',
-                '.*yaml-ld/tests/manifest#cir-mapping-key-3-negative$',
-                '.*yaml-ld/tests/manifest#cir-mapping-key-4-negative$',
-                '.*yaml-ld/tests/manifest#cir-mapping-key-5-negative$',
-                '.*yaml-ld/tests/manifest#cir-mapping-key-6-negative$',
                 '.*yaml-ld/tests/manifest#cr-utf8-2-negative$',
                 '.*yaml-ld/tests/manifest#html-and-yaml-streams$',
                 '.*yaml-ld/tests/manifest#mixed-script-types$',
